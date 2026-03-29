@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escáner QR Estudiantes</title>
+    <!-- Librería optimizada -->
+    <script src="https://unpkg.com"></script>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; background-color: #f0f2f5; margin: 0; padding: 20px; }
+        .card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); width: 100%; max-width: 400px; text-align: center; }
+        #reader { width: 100%; border-radius: 10px; overflow: hidden; background-color: #000; }
+        #result { margin-top: 20px; padding: 15px; border-radius: 10px; background-color: #e7f3ff; color: #007bff; font-weight: bold; min-height: 50px; display: flex; align-items: center; justify-content: center; border: 2px dashed #007bff; }
+        button { background-color: #28a745; color: white; border: none; padding: 12px 20px; border-radius: 5px; font-size: 16px; cursor: pointer; margin-bottom: 10px; }
+        button:active { background-color: #218838; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>Asistencia QR</h1>
+        <p>Presiona el botón para escanear</p>
+        
+        <!-- Contenedor del escáner -->
+        <div id="reader"></div>
+        
+        <div id="result">Esperando escaneo...</div>
+    </div>
+
+    <script>
+        const html5QrCode = new Html5Qrcode("reader");
+        const qrCodeSuccessCallback = (decodedText, decodedResult) => {
+            // Acción cuando escanea con éxito
+            document.getElementById('result').innerHTML = `
+                <div>
+                    <span style="color:green;">✅ ESCANEADO EXITOSO</span><br>
+                    <strong>ID: ${decodedText}</strong>
+                </div>`;
+            
+            // Vibración del celular al escanear (si el móvil lo soporta)
+            if (navigator.vibrate) navigator.vibrate(200);
+            
+            console.log(`Código detectado: ${decodedText}`);
+        };
+
+        const config = { 
+            fps: 15, 
+            qrbox: { width: 250, height: 250 },
+            aspectRatio: 1.0 
+        };
+
+        // Iniciar la cámara trasera automáticamente
+        html5QrCode.start(
+            { facingMode: "environment" }, // Prioriza cámara trasera
+            config, 
+            qrCodeSuccessCallback
+        ).catch((err) => {
+            document.getElementById('result').innerHTML = `<span style="color:red;">Error: No se pudo acceder a la cámara. Asegúrate de usar HTTPS.</span>`;
+            console.error("Error de cámara:", err);
+        });
+    </script>
+
+</body>
+</html>
